@@ -42,9 +42,6 @@ export async function registerCommands(commands) {
     };
 
     for (const [server, serverId] of Object.entries(serverIds)) {
-        console.log('Loaded command servers:', Object.keys(commands));
-        console.log('Trying to register:', server);
-
         const commandDefinitions = commands[server].map(
             ({ command }) => command
         );
@@ -52,13 +49,13 @@ export async function registerCommands(commands) {
         const endpoint =
             `applications/${appId}/guilds/${serverId}/commands`;
 
-        for (const command of commandDefinitions) {
-            await DiscordRequest(endpoint, {
-                method: 'POST',
-                body: command,
-            });
+        await DiscordRequest(endpoint, {
+            method: 'PUT',
+            body: commandDefinitions,
+        });
 
-            console.log(`Registered /${command.name}`);
-        }
+        console.log(
+            `Updated ${commandDefinitions.length} commands for ${server}`
+        );
     }
 }
